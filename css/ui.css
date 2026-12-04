@@ -1,0 +1,294 @@
+/* ConstroBill Pro — page structure.
+ * Headings, the Export menu and the dashboard summary. Colours come from the
+ * theme variables and css/charts.css (--series-*), so every preset works.
+ */
+
+/* ── Headings: sentence case, not small tracked capitals ── */
+.card .ct {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tx);
+}
+
+.ph {
+  align-items: center;
+}
+
+/* ── Export menu (one button instead of Excel / PDF / JPEG) ── */
+.xmenu {
+  position: relative;
+  display: inline-block;
+}
+
+.xmenu>summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.xmenu>summary::-webkit-details-marker {
+  display: none;
+}
+
+.xmenu>summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s;
+}
+
+.xmenu[open]>summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.xmenu-list {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 180px;
+  padding: 5px;
+  display: grid;
+  gap: 2px;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: calc(var(--R) + 2px);
+  box-shadow: 0 16px 36px -14px rgba(16, 24, 40, .3), 0 2px 6px rgba(16, 24, 40, .06);
+}
+
+.xmenu-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: calc(var(--R) - 4px);
+  background: none;
+  color: var(--tx);
+  font: 500 13px var(--F);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xmenu-list button:hover,
+.xmenu-list button:focus-visible {
+  background: var(--sf2);
+  outline: none;
+}
+
+.xmenu-list .ico {
+  width: 15px;
+  height: 15px;
+  color: var(--tx3);
+}
+
+.xmenu-list small {
+  margin-left: auto;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+/* ── Dashboard summary ── */
+.dsum {
+  padding: 0 !important;
+}
+
+.dsum-top {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 1.6fr);
+  gap: 32px;
+  padding: 24px;
+  align-items: end;
+}
+
+.dsum-label,
+.dstat-l {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tx2);
+}
+
+.dsum-val {
+  margin-top: 4px;
+  font-size: 44px;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: var(--tx);
+  font-variant-numeric: proportional-nums;
+}
+
+.dsum-sub,
+.dstat-s {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+/* contract value split: received / outstanding / not yet invoiced */
+.dsum-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--sf3);
+}
+
+.dsum-bar>span {
+  min-width: 0;
+}
+
+.dsum-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsum-legend li {
+  display: grid;
+  grid-template-columns: 10px auto;
+  column-gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--tx2);
+}
+
+.dsum-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dsum-legend b {
+  grid-column: 2;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.dsum-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+/* the four supporting figures, one row separated by hairlines */
+.dstats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--bd);
+}
+
+html[data-ui="glass"] .dstats {
+  border-top-color: var(--gl-rim-b);
+}
+
+.dstat {
+  padding: 16px 24px 18px;
+  border-left: 1px solid var(--bd);
+}
+
+html[data-ui="glass"] .dstat {
+  border-left-color: var(--gl-rim-b);
+}
+
+.dstat:first-child {
+  border-left: 0;
+}
+
+.dstat-l {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dstat-l i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.dstat-v {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.3px;
+  color: var(--tx);
+}
+
+.dstat-s .up {
+  color: var(--gr);
+}
+
+.dstat-s .dn {
+  color: var(--re);
+}
+
+/* "all invoices on track": one quiet line instead of a banner */
+.attn-quiet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 14px;
+  font-size: 12.5px;
+  color: var(--tx2);
+}
+
+.attn-quiet .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--gr);
+}
+
+@media (max-width: 860px) {
+  .dsum-top {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .dsum-val {
+    font-size: 36px;
+  }
+
+  .dstats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dstat {
+    padding: 14px 18px;
+  }
+
+  .dstat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .dstat:nth-child(n+3) {
+    border-top: 1px solid var(--bd);
+  }
+
+  html[data-ui="glass"] .dstat:nth-child(n+3) {
+    border-top-color: var(--gl-rim-b);
+  }
+
+  .ph .ar>.xmenu {
+    flex: 1 1 auto;
+  }
+
+  .ph .ar>.xmenu>summary {
+    width: 100%;
+  }
+}

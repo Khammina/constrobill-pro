@@ -1,0 +1,663 @@
+/* ConstroBill Pro — soft-light glass
+ *
+ * Active while <html data-ui="glass">. Colours come from the theme variables
+ * (--bg, --sf, --ac …), so glass works with every preset and custom colours.
+ * Exported documents (print, PDF, JPEG, preview page) are not affected.
+ *
+ * Lighting model: one soft key light from the top-left. Every glass surface
+ *   - has a bright rim on its top and left edges and a darker bottom edge,
+ *   - carries a faint sheen that fades from the lit corner,
+ *   - casts a soft neutral shadow downward.
+ * Inputs are recessed (shade at the top). Buttons are solid with a lit top edge.
+ */
+
+:root {
+  --gl-blur: 18px;
+  --gl-op: 64%;
+}
+
+html[data-ui="glass"] {
+  /* fills */
+  --gl-fill: color-mix(in srgb, var(--sf) var(--gl-op), transparent);
+  --gl-fill-hi: color-mix(in srgb, var(--sf) calc((100% + var(--gl-op)) / 2), transparent);
+  --gl-fill-lo: color-mix(in srgb, var(--sf) calc(var(--gl-op) * .75), transparent);
+  --gl-filter: blur(var(--gl-blur)) saturate(150%);
+
+  /* light */
+  --gl-sheen: linear-gradient(155deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .1) 28%, rgba(255, 255, 255, 0) 55%);
+  --gl-sheen-v: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 70%);
+  --gl-rim-t: color-mix(in srgb, var(--bd) 15%, rgba(255, 255, 255, .95));
+  --gl-rim-l: color-mix(in srgb, var(--bd) 35%, rgba(255, 255, 255, .85));
+  --gl-rim-r: color-mix(in srgb, var(--bd) 65%, rgba(255, 255, 255, .5));
+  --gl-rim-b: color-mix(in srgb, var(--bd) 90%, rgba(16, 24, 40, .04));
+  --gl-rim: var(--gl-rim-t) var(--gl-rim-r) var(--gl-rim-b) var(--gl-rim-l);
+  --gl-rim-in: var(--gl-rim-b) var(--gl-rim-r) var(--gl-rim-t) var(--gl-rim-r);
+  --gl-hl: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(255, 255, 255, .2);
+
+  /* shadows: light from above, so they fall downward */
+  --gl-drop: 0 1px 1px rgba(16, 24, 40, .03), 0 12px 28px -14px rgba(16, 24, 40, .18);
+  --gl-drop-lg: 0 2px 4px rgba(16, 24, 40, .04), 0 32px 64px -20px rgba(16, 24, 40, .32);
+  --gl-shadow: var(--gl-hl), var(--gl-drop);
+  --gl-shadow-lg: var(--gl-hl), var(--gl-drop-lg);
+  --sh-1: var(--gl-shadow);
+
+  /* background: warm key light from above, cool accent light around it */
+  --gl-light:
+    radial-gradient(55vmax 42vmax at 32% -12%, rgba(255, 246, 232, .95), rgba(255, 246, 232, 0) 70%),
+    radial-gradient(60vmax 52vmax at -6% -8%, color-mix(in srgb, var(--ac) 42%, transparent), transparent 66%),
+    radial-gradient(52vmax 48vmax at 104% 4%, color-mix(in srgb, color-mix(in srgb, var(--ac) 45%, #8fd3ff) 44%, transparent), transparent 66%),
+    radial-gradient(60vmax 50vmax at 88% 108%, color-mix(in srgb, var(--gr) 24%, transparent), transparent 66%),
+    radial-gradient(50vmax 46vmax at 10% 104%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 66%),
+    linear-gradient(165deg, color-mix(in srgb, var(--bg) 90%, var(--ac)), var(--bg) 48%, color-mix(in srgb, var(--bg) 92%, var(--ac)));
+}
+
+html[data-ui="glass"][data-tone="dark"] {
+  --gl-sheen: linear-gradient(155deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, 0) 55%);
+  --gl-sheen-v: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 70%);
+  --gl-rim-t: rgba(255, 255, 255, .16);
+  --gl-rim-l: rgba(255, 255, 255, .10);
+  --gl-rim-r: color-mix(in srgb, var(--bd) 60%, transparent);
+  --gl-rim-b: color-mix(in srgb, var(--bd) 40%, rgba(0, 0, 0, .3));
+  --gl-hl: inset 0 1px 0 rgba(255, 255, 255, .07);
+  --gl-drop: 0 1px 1px rgba(0, 0, 0, .2), 0 14px 32px -14px rgba(0, 0, 0, .6);
+  --gl-drop-lg: 0 32px 70px -20px rgba(0, 0, 0, .75);
+  --gl-light:
+    radial-gradient(60vmax 52vmax at -6% -8%, color-mix(in srgb, var(--ac) 30%, transparent), transparent 66%),
+    radial-gradient(52vmax 48vmax at 104% 4%, color-mix(in srgb, var(--ac2) 18%, transparent), transparent 66%),
+    radial-gradient(60vmax 50vmax at 88% 108%, color-mix(in srgb, var(--gr) 10%, transparent), transparent 66%),
+    var(--bg);
+}
+
+/* ── Background light ── */
+.gl-bg {
+  display: none;
+}
+
+html[data-ui="glass"] .gl-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--gl-light);
+}
+
+/* fine grain stops the large soft gradients from banding */
+html[data-ui="glass"] .gl-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Glass surfaces ── */
+html[data-ui="glass"] .card,
+html[data-ui="glass"] .kpi-card,
+html[data-ui="glass"] .fin-stat-card {
+  background: var(--gl-sheen), var(--gl-fill);
+  border: 1px solid;
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-shadow);
+  -webkit-backdrop-filter: var(--gl-filter);
+  backdrop-filter: var(--gl-filter);
+}
+
+html[data-ui="glass"] .card {
+  border-radius: calc(var(--R) + 4px);
+}
+
+/* repeated list items: lit like glass, but not blurred, so long lists stay fast */
+html[data-ui="glass"] .inv-item,
+html[data-ui="glass"] .boq-hist-item,
+html[data-ui="glass"] .client-card,
+html[data-ui="glass"] .proj-group,
+html[data-ui="glass"] .co-strip,
+html[data-ui="glass"] .disc-row,
+html[data-ui="glass"] .rst,
+html[data-ui="glass"] .lua,
+html[data-ui="glass"] .tb,
+html[data-ui="glass"] .draft-note {
+  background: var(--gl-sheen), var(--gl-fill-lo);
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-hl);
+}
+
+html[data-ui="glass"] .inv-item:hover,
+html[data-ui="glass"] .inv-item.active,
+html[data-ui="glass"] .boq-hist-item:hover,
+html[data-ui="glass"] .client-card:hover,
+html[data-ui="glass"] .client-card.selected-client {
+  background: var(--gl-sheen), var(--gl-fill-hi);
+}
+
+html[data-ui="glass"] .kpi-icon {
+  background: var(--gl-sheen), color-mix(in srgb, var(--kpi-color, var(--ac)) 11%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+/* ── Header ── */
+html[data-ui="glass"] .nav {
+  background: var(--gl-sheen-v), var(--gl-fill-hi);
+  border-bottom: 1px solid var(--gl-rim-b);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: var(--gl-filter);
+  backdrop-filter: var(--gl-filter);
+}
+
+html[data-ui="glass"] .nav.scrolled {
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .5), 0 10px 24px -16px rgba(16, 24, 40, .3);
+}
+
+html[data-ui="glass"] .nsearch,
+html[data-ui="glass"] .lang-pick,
+html[data-ui="glass"] .nmenu {
+  background: var(--gl-sheen), var(--gl-fill-lo);
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-hl);
+}
+
+/* The menu sits inside the blurred header and cannot blur the page itself,
+   so it is near-solid glass. */
+html[data-ui="glass"] .nset-group {
+  background: var(--gl-sheen), color-mix(in srgb, var(--sf) 95%, transparent);
+  border: 1px solid;
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-shadow-lg);
+}
+
+/* Glass lens behind the current page tab; glass.js keeps it in place. */
+.gl-pill {
+  display: none;
+}
+
+html[data-ui="glass"] .nmain {
+  position: relative;
+}
+
+html[data-ui="glass"] .nmain.gl-has-pill .gl-pill {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 10px;
+  pointer-events: none;
+  background: var(--gl-sheen), color-mix(in srgb, var(--ac) 9%, var(--gl-fill-lo));
+  border: 1px solid;
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-hl), 0 4px 10px -6px rgba(16, 24, 40, .2);
+  transition: transform .3s var(--ease), width .3s var(--ease);
+}
+
+html[data-ui="glass"] .nmain.gl-has-pill .nbtn {
+  z-index: 1;
+}
+
+html[data-ui="glass"] .nmain.gl-has-pill .nbtn::after,
+html[data-ui="glass"] .nmain.gl-has-pill .nbtn.active::before {
+  display: none;
+}
+
+/* ── Solid controls, lit from the top edge ── */
+html[data-ui="glass"] .btn-p,
+html[data-ui="glass"] .cbtn.active,
+html[data-ui="glass"] .fxbtn.active,
+html[data-ui="glass"] #login-btn,
+html[data-ui="glass"] #auth-form-forgot>button:first-of-type {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 84%, #fff), var(--ac) 60%) !important;
+  border-color: color-mix(in srgb, var(--ac) 80%, #000) !important;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 1px 2px rgba(16, 24, 40, .14), 0 4px 10px -4px rgba(16, 24, 40, .22);
+}
+
+html[data-ui="glass"] .btn-p:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 90%, #fff), color-mix(in srgb, var(--ac) 88%, #000) 60%) !important;
+}
+
+html[data-ui="glass"] .btn-g {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gr) 84%, #fff), var(--gr) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(16, 24, 40, .14);
+}
+
+/* "Glass effect" switch in the settings menu */
+.gl-menu-toggle .gl-mini {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: var(--sf3);
+  border: 1px solid var(--bd);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, .12);
+  transition: background .2s;
+}
+
+.gl-menu-toggle .gl-mini::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, #f1f3f6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .2s var(--ease);
+}
+
+html[data-ui="glass"] .gl-menu-toggle .gl-mini {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+
+html[data-ui="glass"] .gl-menu-toggle .gl-mini::after {
+  transform: translateX(12px);
+}
+
+/* ── Glass controls ── */
+html[data-ui="glass"] .btn-o,
+html[data-ui="glass"] .btn-e,
+html[data-ui="glass"] .btn-d,
+html[data-ui="glass"] .cbtn:not(.active),
+html[data-ui="glass"] .fxbtn:not(.active),
+html[data-ui="glass"] .xrtog,
+html[data-ui="glass"] .lbtn {
+  background: var(--gl-sheen), var(--gl-fill);
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-hl), 0 1px 2px rgba(16, 24, 40, .06);
+}
+
+html[data-ui="glass"] .btn-o:hover,
+html[data-ui="glass"] .btn-e:hover,
+html[data-ui="glass"] .cbtn:not(.active):hover {
+  background: var(--gl-sheen), var(--gl-fill-hi);
+}
+
+/* ── Currency bar ── */
+html[data-ui="glass"] .cb {
+  background: var(--gl-fill-lo);
+  border-bottom: 1px solid var(--gl-rim-b);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .4);
+}
+
+/* ── Page header ── */
+html[data-ui="glass"] .ph {
+  border-bottom-color: var(--gl-rim-b);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+/* ── Forms: recessed into the glass, so the shade is at the top ── */
+html[data-ui="glass"] :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select, textarea):not(td *) {
+  background-color: color-mix(in srgb, var(--sf) 78%, transparent);
+  border-color: var(--gl-rim-in);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, .07);
+}
+
+html[data-ui="glass"] :where(input, select, textarea):not(td *):focus {
+  background-color: var(--sf);
+  border-color: var(--ac);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, .05), var(--ring);
+}
+
+/* ── Tables ── */
+html[data-ui="glass"] .tw {
+  background: var(--gl-fill-lo);
+  border-color: var(--gl-rim);
+}
+
+html[data-ui="glass"] .tw thead th {
+  background: var(--gl-sheen-v), color-mix(in srgb, var(--sf2) 72%, transparent);
+}
+
+/* ── Dialogs: the backdrop blurs the page, the sheet is near-solid lit glass ── */
+html[data-ui="glass"] .mb,
+html[data-ui="glass"] .cdlg,
+html[data-ui="glass"] .cpal {
+  background: rgba(15, 23, 42, .3);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+
+html[data-ui="glass"] .modal,
+html[data-ui="glass"] .cdlg-box,
+html[data-ui="glass"] .cpal-box {
+  background: var(--gl-sheen), var(--gl-fill-hi);
+  border: 1px solid;
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-shadow-lg);
+}
+
+html[data-ui="glass"] .modal .card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--gl-sheen), var(--gl-fill-lo);
+}
+
+html[data-ui="glass"] .modal-tabs,
+html[data-ui="glass"] .ma {
+  border-color: var(--gl-rim-b);
+}
+
+html[data-ui="glass"] .toast {
+  background: var(--gl-sheen), var(--gl-fill-hi);
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-shadow-lg);
+  -webkit-backdrop-filter: var(--gl-filter);
+  backdrop-filter: var(--gl-filter);
+}
+
+/* ── Sign-in screen (inline-styled markup, hence !important) ── */
+html[data-ui="glass"] #auth-screen {
+  background: var(--gl-light) !important;
+}
+
+html[data-ui="glass"] #auth-screen>div>div:first-child>div:first-child {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 84%, #fff), var(--ac) 60%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -8px rgba(16, 24, 40, .35);
+}
+
+html[data-ui="glass"] #auth-screen>div>div:first-child>div:nth-child(2) {
+  color: var(--tx) !important;
+}
+
+html[data-ui="glass"] #auth-screen>div>div:first-child>div:nth-child(3),
+html[data-ui="glass"] #auth-screen>div>div:first-child>div:nth-child(4) {
+  color: var(--tx2) !important;
+}
+
+html[data-ui="glass"] #auth-screen>div>div:first-child>div:nth-child(4) span {
+  color: var(--ac) !important;
+}
+
+html[data-ui="glass"] #auth-screen .lang-pick {
+  color: var(--tx2);
+}
+
+html[data-ui="glass"] #auth-screen .lang-pick>select {
+  color: var(--tx);
+}
+
+html[data-ui="glass"] #auth-screen>div>div:nth-child(2) {
+  background: var(--gl-sheen), var(--gl-fill) !important;
+  border: 1px solid !important;
+  border-color: var(--gl-rim) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--gl-shadow-lg);
+  -webkit-backdrop-filter: var(--gl-filter);
+  backdrop-filter: var(--gl-filter);
+}
+
+html[data-ui="glass"] #auth-screen>div>div:nth-child(2)>div:first-child {
+  border-bottom-color: var(--gl-rim-b) !important;
+}
+
+html[data-ui="glass"] #auth-screen input:not([type=checkbox]) {
+  background: color-mix(in srgb, var(--sf) 78%, transparent) !important;
+  border-color: var(--gl-rim-in) !important;
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, .07);
+}
+
+html[data-ui="glass"] #auth-screen input:not([type=checkbox]):focus {
+  background: var(--sf) !important;
+  border-color: var(--ac) !important;
+}
+
+html[data-ui="glass"] #login-btn,
+html[data-ui="glass"] #auth-form-forgot>button:first-of-type {
+  border: 1px solid !important;
+}
+
+/* "or continue with": rules either side instead of a solid label box */
+html[data-ui="glass"] #google-signin-section>div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+html[data-ui="glass"] #google-signin-section>div:first-child>div {
+  display: none;
+}
+
+html[data-ui="glass"] #google-signin-section>div:first-child::before,
+html[data-ui="glass"] #google-signin-section>div:first-child::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gl-rim-b);
+}
+
+html[data-ui="glass"] #google-signin-section>div:first-child>span {
+  background: none !important;
+  padding: 0 !important;
+}
+
+html[data-ui="glass"] #google-signin-section>button {
+  background: var(--gl-sheen), var(--gl-fill) !important;
+  border-color: var(--gl-rim) !important;
+  box-shadow: var(--gl-hl);
+}
+
+/* ── Document preview: toolbar goes glass, the document stays a white page ── */
+html[data-ui="glass"] #preview-modal {
+  background: var(--gl-light) !important;
+}
+
+html[data-ui="glass"] #preview-modal>div:first-child {
+  background: var(--gl-sheen-v), var(--gl-fill-hi) !important;
+  border-bottom-color: var(--gl-rim-b) !important;
+  -webkit-backdrop-filter: var(--gl-filter);
+  backdrop-filter: var(--gl-filter);
+}
+
+/* ── Theme tab: glass controls ── */
+.gl-panel {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--bd);
+  border-radius: var(--R);
+  background: var(--sf2);
+}
+
+html[data-ui="glass"] .gl-panel {
+  background: var(--gl-sheen), var(--gl-fill-lo);
+  border-color: var(--gl-rim);
+  box-shadow: var(--gl-hl);
+}
+
+.gl-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.gl-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.gl-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: var(--sf3);
+  border: 1px solid var(--bd);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, .12);
+  transition: background .2s;
+}
+
+.gl-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, #f1f3f6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .2s var(--ease);
+}
+
+.gl-switch input:checked+.gl-track {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+
+.gl-switch input:checked+.gl-track::after {
+  transform: translateX(16px);
+}
+
+.gl-switch input:focus-visible+.gl-track {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+
+.gl-switch-t {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+  color: var(--tx);
+}
+
+.gl-switch-t b {
+  font-weight: 600;
+}
+
+.gl-switch-t small {
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+.gl-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gl-sliders label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.gl-sliders output {
+  font-family: var(--M);
+  font-size: 11px;
+  color: var(--tx3);
+}
+
+.gl-sliders input[type=range] {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--ac);
+}
+
+.gl-panel.gl-off .gl-sliders {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.theme-swatch.sw-glass {
+  position: relative;
+  overflow: hidden;
+}
+
+/* a small lit glass pane makes the glass presets recognisable */
+.theme-swatch.sw-glass::after {
+  content: '';
+  position: absolute;
+  inset: 40% 10% 12%;
+  border-radius: 6px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .35) 50%);
+  border: 1px solid;
+  border-color: rgba(255, 255, 255, .95) rgba(255, 255, 255, .5) rgba(0, 0, 0, .06) rgba(255, 255, 255, .8);
+  pointer-events: none;
+}
+
+.theme-swatch.sw-glass[data-preset="glass-night"]::after {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04) 50%);
+  border-color: rgba(255, 255, 255, .25) rgba(255, 255, 255, .1) rgba(0, 0, 0, .3) rgba(255, 255, 255, .16);
+}
+
+.theme-swatch.sw-glass>* {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Phone / tablet ── */
+@media (max-width: 860px) {
+
+  /* No blur on the header here: it would become the containing block of the
+     fixed bottom tab bar and pin it inside the header. */
+  html[data-ui="glass"] .nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--gl-sheen-v), color-mix(in srgb, var(--sf) 94%, transparent);
+  }
+
+  html[data-ui="glass"] .nmain {
+    position: fixed;
+    background: var(--gl-sheen-v), var(--gl-fill-hi);
+    border-top: 1px solid var(--gl-rim-t);
+    box-shadow: 0 -1px 0 color-mix(in srgb, var(--bd) 60%, transparent), 0 -10px 24px -16px rgba(16, 24, 40, .25);
+    -webkit-backdrop-filter: var(--gl-filter);
+    backdrop-filter: var(--gl-filter);
+  }
+
+  html[data-ui="glass"] .nmain.gl-has-pill .gl-pill {
+    top: 6px;
+    bottom: calc(6px + var(--safe-b));
+    height: auto;
+    margin-top: 0;
+    border-radius: 12px;
+  }
+
+  .gl-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  html[data-ui="glass"] {
+    --gl-filter: blur(min(var(--gl-blur), 12px)) saturate(140%);
+  }
+}
+
+/* ── Accessibility and fallbacks ── */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui="glass"] {
+    --gl-op: 96%;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui="glass"] {
+    --gl-op: 92%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-pill {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .gl-bg {
+    display: none !important;
+  }
+}

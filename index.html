@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#eef1f5">
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +21,12 @@
     content="Free construction billing app — BOQ, Invoice, multi-currency, export PDF/Excel/JPEG" />
   <meta property="og:url" content="https://khammina.github.io/constrobill-pro/" />
   <link rel="canonical" href="https://khammina.github.io/constrobill-pro/" />
+  <script src="js/glass-boot.js?v=20261204-2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/charts.css?v=20261204-4">
+  <script src="js/charts.js?v=20261204-4"></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
     rel="stylesheet">
@@ -33,21 +36,22 @@
     rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f6f9;
+      /* defaults = the "Soft Glass" preset */
+      --bg: #eef1f5;
       --sf: #ffffff;
-      --sf2: #f1f4f8;
-      --sf3: #e7ecf2;
-      --bd: #dce2ea;
-      --ac: #1d4ed8;
-      --ac2: #0f2f6b;
+      --sf2: #f5f7fa;
+      --sf3: #e8ecf1;
+      --bd: #d8dee6;
+      --ac: #2456c4;
+      --ac2: #1d3a6b;
       --gr: #0f7b55;
-      --ye: #b45309;
-      --re: #c62828;
+      --ye: #a86400;
+      --re: #c62f36;
       --te: #0e7490;
-      --tx: #0f172a;
-      --tx2: #475569;
-      --tx3: #7a8699;
-      --R: 8px;
+      --tx: #141a24;
+      --tx2: #475262;
+      --tx3: #687384;
+      --R: 12px;
       --F: 'Inter', 'IBM Plex Sans', sans-serif;
       --M: 'IBM Plex Mono', monospace;
     }
@@ -4028,9 +4032,15 @@
       }
     }
   </style>
+
+  <link rel="stylesheet" href="css/glass.css?v=20261204-2">
+  <link rel="stylesheet" href="css/ui.css?v=20261204-6">
 </head>
 
 <body>
+
+  <!-- background behind the glass surfaces (css/glass.css) -->
+  <div class="gl-bg" aria-hidden="true"></div>
 
   <!-- ═══════════ LANGUAGE (i18n) ═══════════ -->
   <script>
@@ -4068,6 +4078,7 @@
       upload: '<path d="M12 20V9M7 14l5-5 5 5M4 4h16"/>',
       save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
       search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+      layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".55"/>',
       refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
       qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
@@ -5126,6 +5137,7 @@
       <button class="nset" onclick="openSettingsTab('signature')"><i data-ic=signature></i> Signature</button>
       <button class="nset" style="border-color:var(--ac2);color:var(--ac2)" onclick="openSettingsTab('theme')"><i data-ic=theme></i>
         Theme</button>
+      <button class="nset gl-menu-toggle" type="button" onclick="toggleGlass()" title="Turn the glass effect on or off (Alt+G)"><i data-ic=layers></i> Glass effect <span class="gl-mini" aria-hidden="true"></span></button>
       <div class="nset-sep"></div>
       <button class="nset" onclick="exportBackup()" title="Download all your data as a backup file"><i data-ic=download></i> Backup data</button>
       <button class="nset" onclick="document.getElementById('backup-file').click()" title="Restore data from a backup file"><i data-ic=upload></i> Restore data</button>
@@ -5169,7 +5181,6 @@
     <div class="ph">
       <div>
         <div class="pt">Bill of Quotation</div>
-        <div class="ps">Create, save & manage quotations</div>
         <div class="save-state" id="boq-save-state"></div>
       </div>
       <div class="ar">
@@ -5177,9 +5188,14 @@
         <button class="btn btn-o btn-sm" onclick="openBOQHistory()"><i data-ic=folder></i> History</button>
         <button class="btn btn-o" onclick="previewDoc('boq')" style="border-color:var(--ac2);color:var(--ac2)"><i data-ic=eye></i>
           Preview</button>
-        <button class="btn btn-e" onclick="exportBOQ('excel')"><i data-ic=download></i> Excel</button>
-        <button class="btn btn-e" onclick="exportBOQ('pdf')"><i data-ic=download></i> PDF</button>
-        <button class="btn btn-e" onclick="exportBOQ('jpeg')"><i data-ic=download></i> JPEG</button>
+        <details class="xmenu">
+          <summary class="btn btn-e"><i data-ic=download></i> Export</summary>
+          <div class="xmenu-list">
+            <button type="button" onclick="exportBOQ('excel')"><i data-ic=download></i> Excel spreadsheet</button>
+            <button type="button" onclick="exportBOQ('pdf')"><i data-ic=printer></i> PDF document</button>
+            <button type="button" onclick="exportBOQ('jpeg')"><i data-ic=download></i> JPEG image</button>
+          </div>
+        </details>
         <button class="btn btn-p" onclick="saveBOQ()"><i data-ic=save></i> Save BOQ</button>
       </div>
     </div>
@@ -5285,7 +5301,6 @@
     <div class="ph">
       <div>
         <div class="pt">Invoice</div>
-        <div class="ps">Progress billing based on BOQ — organised by project</div>
       </div>
       <div class="ar">
         <button class="btn btn-o btn-sm" onclick="openInvHistory()" title="View full invoice history"><i data-ic=folder></i>
@@ -5342,7 +5357,6 @@
     <div class="ph">
       <div>
         <div class="pt">Received Bill</div>
-        <div class="ps">Payment receipts — saved history</div>
       </div>
       <button class="btn btn-p" onclick="openNewRec()">+ New Receipt</button>
     </div>
@@ -5362,7 +5376,6 @@
     <div class="ph">
       <div>
         <div class="pt">Dashboard</div>
-        <div class="ps">Project & financial overview at a glance</div>
       </div>
       <div class="ar">
         <select id="dash-year-sel" style="width:110px;padding:5px 9px;font-size:12px" onchange="renderDash()">
@@ -5374,8 +5387,7 @@
     <!-- NEEDS ATTENTION (overdue / due soon) -->
     <div id="dash-attn"></div>
     <!-- KPI CARDS -->
-    <div id="dash-kpis"
-      style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:14px"></div>
+    <div id="dash-kpis"></div>
     <!-- CHARTS ROW -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
       <div class="card" style="padding:14px">
@@ -5394,7 +5406,7 @@
         <div style="position:relative;width:100%;height:200px"><canvas id="chart-compare"></canvas></div>
       </div>
       <div class="card" style="padding:14px">
-        <div class="ct">Top Projects by Value</div>
+        <div class="ct">Top Projects by Amount Received</div>
         <div style="position:relative;width:100%;height:200px"><canvas id="chart-projects"></canvas></div>
       </div>
     </div>
@@ -5410,7 +5422,6 @@
     <div class="ph">
       <div>
         <div class="pt">Finance Tracker</div>
-        <div class="ps">Track income, investments, net balance — month by month</div>
       </div>
       <button class="btn btn-p" onclick="openFinEntryModal()">+ Add Entry</button>
     </div>
@@ -5839,6 +5850,26 @@
         <div id="theme-presets" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px">
         </div>
 
+        <!-- GLASS EFFECT -->
+        <div class="ct" style="margin-bottom:10px">Glass Effect</div>
+        <div class="gl-panel">
+          <label class="gl-switch">
+            <input type="checkbox" id="gl-on" onchange="glassFromForm()" />
+            <span class="gl-track" aria-hidden="true"></span>
+            <span class="gl-switch-t"><b>Frosted glass surfaces</b><small>Translucent cards, menus and dialogs</small></span>
+          </label>
+          <div class="gl-sliders">
+            <div class="fm">
+              <label for="gl-blur">Blur <output id="gl-blur-val"></output></label>
+              <input type="range" id="gl-blur" min="6" max="32" step="1" oninput="glassFromForm()" />
+            </div>
+            <div class="fm">
+              <label for="gl-op">Opacity <output id="gl-op-val"></output></label>
+              <input type="range" id="gl-op" min="35" max="92" step="1" oninput="glassFromForm()" />
+            </div>
+          </div>
+        </div>
+
         <div class="ct" style="margin-bottom:10px">Custom Colors</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
           <div class="fm">
@@ -5935,7 +5966,8 @@
             <select id="th-radius" onchange="previewTheme()">
               <option value="4px">Square (4px)</option>
               <option value="8px">Soft (8px)</option>
-              <option value="10px" selected>Rounded (10px)</option>
+              <option value="10px">Rounded (10px)</option>
+              <option value="12px" selected>Smooth (12px)</option>
               <option value="14px">Rounder (14px)</option>
               <option value="20px">Pill (20px)</option>
             </select>
@@ -7221,9 +7253,14 @@
         <div><div style="font-size:14px;font-weight:700">${inv.num}</div><div style="font-size:11px;color:var(--tx3)">${inv.period} · ${inv.date}</div></div>
         <div class="ar">
           <button class="btn btn-o btn-sm" onclick="previewDoc('inv','${invId}')" style="border-color:var(--ac2);color:var(--ac2)"><i data-ic=eye></i> Preview</button>
-          <button class="btn btn-e btn-sm" onclick="exportInv('${invId}','excel')"><i data-ic=download></i> Excel</button>
-          <button class="btn btn-e btn-sm" onclick="exportInv('${invId}','pdf')"><i data-ic=download></i> PDF</button>
-          <button class="btn btn-e btn-sm" onclick="exportInv('${invId}','jpeg')"><i data-ic=download></i> JPEG</button>
+          <details class="xmenu">
+          <summary class="btn btn-e btn-sm"><i data-ic=download></i> Export</summary>
+          <div class="xmenu-list">
+            <button type="button" onclick="exportInv('${invId}','excel')"><i data-ic=download></i> Excel spreadsheet</button>
+            <button type="button" onclick="exportInv('${invId}','pdf')"><i data-ic=printer></i> PDF document</button>
+            <button type="button" onclick="exportInv('${invId}','jpeg')"><i data-ic=download></i> JPEG image</button>
+          </div>
+        </details>
           <button class="btn btn-g btn-sm" onclick="saveInv('${invId}')"><i data-ic=check></i> Save</button>
           <button class="btn btn-d btn-sm" onclick="deleteInv('${invId}')"><i data-ic=trash></i> Delete</button>
         </div>
@@ -7714,9 +7751,14 @@
         </div>
         <div class="ar">
           <button class="btn btn-o btn-sm" onclick="previewDoc('rec','${rec.id}')" style="border-color:var(--ac2);color:var(--ac2)"><i data-ic=eye></i> Preview</button>
-          <button class="btn btn-e btn-sm" onclick="exportRec('${rec.id}','excel')"><i data-ic=download></i> Excel</button>
-          <button class="btn btn-e btn-sm" onclick="exportRec('${rec.id}','pdf')"><i data-ic=download></i> PDF</button>
-          <button class="btn btn-e btn-sm" onclick="exportRec('${rec.id}','jpeg')"><i data-ic=download></i> JPEG</button>
+          <details class="xmenu">
+          <summary class="btn btn-e btn-sm"><i data-ic=download></i> Export</summary>
+          <div class="xmenu-list">
+            <button type="button" onclick="exportRec('${rec.id}','excel')"><i data-ic=download></i> Excel spreadsheet</button>
+            <button type="button" onclick="exportRec('${rec.id}','pdf')"><i data-ic=printer></i> PDF document</button>
+            <button type="button" onclick="exportRec('${rec.id}','jpeg')"><i data-ic=download></i> JPEG image</button>
+          </div>
+        </details>
           <button class="btn btn-d" onclick="deleteRec('${rec.id}')"><i data-ic=x></i></button>
         </div>
       </div>
@@ -8319,13 +8361,42 @@
       const mTrend = receivedLastMonth > 0 ? ((receivedThisMonth - receivedLastMonth) / receivedLastMonth * 100) : 0;
 
       const kpiEl = document.getElementById('dash-kpis');
-      if (kpiEl) kpiEl.innerHTML = `
-    <div class="kpi-card" style="--kpi-color:var(--ac)"><div class="kpi-icon"><i data-ic=boq></i></div><div class="kpi-label">Contract Value (BOQ)</div><div class="kpi-val">${fa(cv(contractValue))}</div><div class="kpi-sub">${dedupBoqs.length} active projects</div></div>
-    <div class="kpi-card" style="--kpi-color:var(--ye)"><div class="kpi-icon"><i data-ic=invoice></i></div><div class="kpi-label">Total Invoiced</div><div class="kpi-val">${fa(cv(invoicedTotal))}</div><div class="kpi-sub">${ST.invoices.length} invoices · This month: ${fa(cv(invoicedThisMonth))}</div></div>
-    <div class="kpi-card" style="--kpi-color:var(--gr)"><div class="kpi-icon"><i data-ic=receipt></i></div><div class="kpi-label">Total Received</div><div class="kpi-val">${fa(cv(receivedTotal))}</div><div class="kpi-trend ${mTrend >= 0 ? 'up' : 'dn'}">${mTrend >= 0 ? '▲' : '▼'} ${Math.abs(mTrend).toFixed(1)}% vs last month</div></div>
-    <div class="kpi-card" style="--kpi-color:var(--re)"><div class="kpi-icon"><i data-ic=clock></i></div><div class="kpi-label">Outstanding</div><div class="kpi-val">${fa(cv(outstanding))}</div><div class="kpi-sub">${(() => { const n = ST.invoices.filter(i => invStatus(i).key === 'overdue').length; return n ? `<span style="color:var(--re);font-weight:700">${n} ${t('overdue')}</span>` : 'Invoiced but not yet received'; })()}</div></div>
-    <div class="kpi-card" style="--kpi-color:var(--te)"><div class="kpi-icon"><i data-ic=trendUp></i></div><div class="kpi-label">Completion</div><div class="kpi-val">${completionPct.toFixed(1)}%</div><div class="kpi-sub" id="dash-prog-bar-wrap" style="margin-top:6px"><div style="background:var(--sf2);border-radius:3px;height:5px;overflow:hidden"><div style="background:var(--te);height:100%;width:${Math.min(completionPct, 100).toFixed(1)}%;border-radius:3px"></div></div></div></div>
-    <div class="kpi-card" style="--kpi-color:var(--ac2)"><div class="kpi-icon"><i data-ic=clients></i></div><div class="kpi-label">Clients</div><div class="kpi-val">${CL.length}</div><div class="kpi-sub">${ST.receipts.length} receipts issued</div></div>`;
+      if (kpiEl) {
+        // One headline (what is still owed), the contract split, four supporting figures
+        const notInvoiced = Math.max(0, contractValue - invoicedTotal);
+        const overdueInv = ST.invoices.filter(i => invStatus(i).key === 'overdue');
+        const overdueAmt = overdueInv.reduce((s, i) => { const sub = i.items.reduce((a, x) => a + (x.amt || 0), 0); return s + sub + sub * ivRate(i) / 100; }, 0);
+        const parts = [
+          { label: 'Received', val: receivedTotal, color: 'var(--series-received)' },
+          { label: 'Outstanding', val: Math.max(0, outstanding), color: 'var(--series-invoiced)' },
+          { label: 'Not yet invoiced', val: notInvoiced, color: 'var(--bd)' }
+        ];
+        const bar = parts.filter(p => p.val > 0).map(p => `<span style="flex:${p.val} 1 0;background:${p.color}"></span>`).join('');
+        const trend = receivedLastMonth > 0
+          ? `<span class="${mTrend >= 0 ? 'up' : 'dn'}">${mTrend >= 0 ? '+' : '−'}${Math.abs(mTrend).toFixed(1)}%</span> ${t('vs last month')}`
+          : `${ST.receipts.length} ${t('receipts')}`;
+        kpiEl.innerHTML = `
+    <div class="card dsum">
+      <div class="dsum-top">
+        <div>
+          <div class="dsum-label">${t('Outstanding')}</div>
+          <div class="dsum-val">${fa(cv(outstanding))}</div>
+          <div class="dsum-sub">${t('Invoiced but not yet received')}</div>
+        </div>
+        <div>
+          <div class="dsum-bar" role="img" aria-label="${t('Contract value split')}">${bar}</div>
+          <ul class="dsum-legend">${parts.map(p => `<li><i style="background:${p.color}"></i><span>${t(p.label)}</span><b>${fa(cv(p.val))}</b></li>`).join('')}</ul>
+          <div class="dsum-note">${completionPct.toFixed(1)}% ${t('of contract value received')}</div>
+        </div>
+      </div>
+      <div class="dstats">
+        <div class="dstat"><div class="dstat-l"><i style="background:var(--series-boq)"></i>${t('Contract Value (BOQ)')}</div><div class="dstat-v">${fa(cv(contractValue))}</div><div class="dstat-s">${dedupBoqs.length} ${t('projects')}</div></div>
+        <div class="dstat"><div class="dstat-l"><i style="background:var(--series-invoiced)"></i>${t('Total Invoiced')}</div><div class="dstat-v">${fa(cv(invoicedTotal))}</div><div class="dstat-s">${ST.invoices.length} ${t('invoices')} · ${t('This month')}: ${fa(cv(invoicedThisMonth))}</div></div>
+        <div class="dstat"><div class="dstat-l"><i style="background:var(--series-received)"></i>${t('Total Received')}</div><div class="dstat-v">${fa(cv(receivedTotal))}</div><div class="dstat-s">${trend}</div></div>
+        <div class="dstat"><div class="dstat-l">${t('Overdue')}</div><div class="dstat-v">${fa(cv(overdueAmt))}</div><div class="dstat-s">${overdueInv.length} ${t('invoices')}</div></div>
+      </div>
+    </div>`;
+      }
 
       // ── YEAR SELECTOR ──
       const yrSel = document.getElementById('dash-year-sel');
@@ -8359,23 +8430,26 @@
         type: 'bar',
         data: {
           labels: mLabels, datasets: [
-            { label: 'Invoiced', data: mKeys.map(k => monthBuckets[k].invoiced), backgroundColor: 'rgba(217,154,33,.5)', borderColor: '#d99a21', borderWidth: 1.5, borderRadius: 4 },
-            { label: 'Received', data: mKeys.map(k => monthBuckets[k].received), backgroundColor: 'rgba(18,160,106,.5)', borderColor: '#12a06a', borderWidth: 1.5, borderRadius: 4 }
+            CBChart.bar('invoiced', t('Invoiced'), mKeys.map(k => monthBuckets[k].invoiced)),
+            CBChart.bar('received', t('Received'), mKeys.map(k => monthBuckets[k].received))
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: chartCol('--tx2'), font: { size: 11 } } }, tooltip: { backgroundColor: chartCol('--sf'), titleColor: chartCol('--tx'), bodyColor: chartCol('--tx2'), callbacks: { label: ctx => `${ctx.dataset.label}: ${fa(ctx.raw)}` } } }, scales: { x: { ticks: { color: chartCol('--tx3'), font: { size: 10 } }, grid: { color: chartCol('--bd') } }, y: { ticks: { color: chartCol('--tx3'), font: { size: 10 }, callback: v => fa(v) }, grid: { color: chartCol('--bd') } } } }
+        options: CBChart.barOptions()
       });
 
-      // CHART 2: Invoice progress donuts
+      // CHART 2: Invoice progress (count of invoices per state)
       const invStats = [0, 0, 0]; // not started, in progress, complete
       ST.invoices.forEach(inv => {
         const avg = inv.items.length ? inv.items.reduce((a, i) => a + (i.cumPct || 0), 0) / inv.items.length : 0;
         if (avg === 0) invStats[0]++; else if (avg < 100) invStats[1]++; else invStats[2]++;
       });
       makeChart('chart-progress', {
-        type: 'doughnut',
-        data: { labels: ['Not Started', 'In Progress', 'Complete'], datasets: [{ data: invStats, backgroundColor: ['rgba(122,134,153,.5)', 'rgba(47,98,224,.6)', 'rgba(18,160,106,.6)'], borderColor: [chartCol('--tx3'), '#2f62e0', '#12a06a'], borderWidth: 2 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: chartCol('--tx2'), font: { size: 11 } } }, tooltip: { backgroundColor: chartCol('--sf'), titleColor: chartCol('--tx'), bodyColor: chartCol('--tx2') } }, cutout: '60%' }
+        type: 'bar',
+        data: {
+          labels: [t('Not Started'), t('In Progress'), t('Complete')],
+          datasets: [CBChart.bar('count', t('Invoices'), invStats)]
+        },
+        options: CBChart.barOptions({ horizontal: true, labels: true, legend: false, format: 'count' })
       });
 
       // CHART 3: BOQ vs Invoiced vs Received per project
@@ -8396,13 +8470,13 @@
       makeChart('chart-compare', {
         type: 'bar',
         data: {
-          labels: pKeys.map(k => projData[k].label.slice(0, 12)), datasets: [
-            { label: 'BOQ Value', data: pKeys.map(k => projData[k].boq), backgroundColor: 'rgba(47,98,224,.35)', borderColor: '#2f62e0', borderWidth: 1.5, borderRadius: 3 },
-            { label: 'Invoiced', data: pKeys.map(k => projData[k].inv), backgroundColor: 'rgba(217,154,33,.45)', borderColor: '#d99a21', borderWidth: 1.5, borderRadius: 3 },
-            { label: 'Received', data: pKeys.map(k => projData[k].rec), backgroundColor: 'rgba(18,160,106,.45)', borderColor: '#12a06a', borderWidth: 1.5, borderRadius: 3 }
+          labels: pKeys.map(k => projData[k].label), datasets: [
+            CBChart.bar('boq', t('BOQ Value'), pKeys.map(k => projData[k].boq)),
+            CBChart.bar('invoiced', t('Invoiced'), pKeys.map(k => projData[k].inv)),
+            CBChart.bar('received', t('Received'), pKeys.map(k => projData[k].rec))
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: chartCol('--tx2'), font: { size: 11 } } }, tooltip: { backgroundColor: chartCol('--sf'), titleColor: chartCol('--tx'), bodyColor: chartCol('--tx2'), callbacks: { label: ctx => `${ctx.dataset.label}: ${fa(ctx.raw)}` } } }, scales: { x: { ticks: { color: chartCol('--tx3'), font: { size: 9 } }, grid: { color: chartCol('--bd') } }, y: { ticks: { color: chartCol('--tx3'), font: { size: 10 }, callback: v => fa(v) }, grid: { color: chartCol('--bd') } } } }
+        options: CBChart.barOptions()
       });
 
       // CHART 4: Top projects by received value
@@ -8410,11 +8484,11 @@
       makeChart('chart-projects', {
         type: 'bar',
         data: {
-          labels: topProj.map(p => p.label.slice(0, 12)), datasets: [
-            { label: 'Received', data: topProj.map(p => p.rec), backgroundColor: topProj.map((_, i) => `hsla(${200 + i * 30},70%,60%,.6)`), borderColor: topProj.map((_, i) => `hsl(${200 + i * 30},70%,60%)`), borderWidth: 1.5, borderRadius: 5 }
+          labels: topProj.map(p => p.label), datasets: [
+            CBChart.bar('received', t('Received'), topProj.map(p => p.rec))
           ]
         },
-        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: chartCol('--sf'), titleColor: chartCol('--tx'), bodyColor: chartCol('--tx2'), callbacks: { label: ctx => `${fa(ctx.raw)}` } } }, scales: { x: { ticks: { color: chartCol('--tx3'), font: { size: 10 }, callback: v => fa(v) }, grid: { color: chartCol('--bd') } }, y: { ticks: { color: chartCol('--tx3'), font: { size: 10 } }, grid: { color: chartCol('--bd') } } } }
+        options: CBChart.barOptions({ horizontal: true, labels: true, legend: false })
       });
 
       // RECENT ACTIVITY
@@ -8485,6 +8559,34 @@
     const THEME_VARS = ['bg', 'sf', 'sf2', 'sf3', 'bd', 'ac', 'ac2', 'gr', 'ye', 're', 'tx', 'tx2', 'tx3'];
 
     const THEME_PRESETS = [
+      // Glass presets: frosted surfaces, styled in css/glass.css
+      {
+        id: 'glass', name: 'Soft Glass', emoji: '', glass: true,
+        vars: {
+          bg: '#eef1f5', sf: '#ffffff', sf2: '#f5f7fa', sf3: '#e8ecf1', bd: '#d8dee6',
+          ac: '#2456c4', ac2: '#1d3a6b', gr: '#0f7b55', ye: '#a86400', re: '#c62f36',
+          tx: '#141a24', tx2: '#475262', tx3: '#687384'
+        },
+        dots: ['#eef1f5', '#2456c4', '#1d3a6b']
+      },
+      {
+        id: 'glass-mint', name: 'Mint Glass', emoji: '', glass: true,
+        vars: {
+          bg: '#eaf6f2', sf: '#ffffff', sf2: '#f2faf7', sf3: '#e2f1eb', bd: '#d3e8e0',
+          ac: '#0b7a66', ac2: '#1f5a80', gr: '#0f7b55', ye: '#a86400', re: '#c62f36',
+          tx: '#13261f', tx2: '#425a52', tx3: '#64786f'
+        },
+        dots: ['#eaf6f2', '#0b7a66', '#1f5a80']
+      },
+      {
+        id: 'glass-night', name: 'Night Glass', emoji: '', glass: true,
+        vars: {
+          bg: '#0e121b', sf: '#1a202c', sf2: '#212836', sf3: '#2a3242', bd: '#353f52',
+          ac: '#4c74e0', ac2: '#93b4ff', gr: '#3cc48c', ye: '#e8b04a', re: '#f06a6a',
+          tx: '#eef1f6', tx2: '#b4bccb', tx3: '#8790a2'
+        },
+        dots: ['#0e121b', '#4c74e0', '#93b4ff']
+      },
       {
         id: 'professional', name: 'Professional', emoji: '',
         vars: {
@@ -8613,15 +8715,15 @@
       }
     ];
 
+    // Glass settings: on/off, blur radius (px), surface opacity (%)
+    const DEFAULT_GLASS = { on: true, blur: 18, op: 64 };
     const DEFAULT_THEME = {
-      preset: 'professional',
-      vars: {
-        bg: '#f4f6f9', sf: '#ffffff', sf2: '#f1f4f8', sf3: '#e7ecf2', bd: '#dce2ea',
-        ac: '#1d4ed8', ac2: '#0f2f6b', gr: '#0f7b55', ye: '#b45309', re: '#c62828',
-        tx: '#0f172a', tx2: '#475569', tx3: '#7a8699'
-      },
+      preset: 'glass',
+      v: 2,
+      vars: { ...THEME_PRESETS[0].vars },
       font: "'Inter',sans-serif",
-      radius: '8px'
+      radius: '12px',
+      glass: { ...DEFAULT_GLASS }
     };
     let currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME));
 
@@ -8636,6 +8738,13 @@
           localStorage.setItem('cb_theme', JSON.stringify(currentTheme));
         }
         localStorage.setItem('cb_theme_pro', '1');
+        // One-time move to the Soft Glass theme for anyone still on the old
+        // default. The version mark travels with the synced theme, so a theme
+        // chosen after this update is always kept as chosen.
+        if (!currentTheme.v && (!currentTheme.preset || currentTheme.preset === 'professional')) {
+          currentTheme = JSON.parse(JSON.stringify(DEFAULT_THEME));
+          localStorage.setItem('cb_theme', JSON.stringify(currentTheme));
+        }
       } catch (e) { }
       applyTheme(currentTheme.vars, currentTheme.font, currentTheme.radius);
     }
@@ -8673,16 +8782,20 @@
       });
       const font = document.getElementById('th-font')?.value || "'Inter',sans-serif";
       const radius = document.getElementById('th-radius')?.value || '10px';
+      currentTheme = { preset: 'custom', vars, font, radius, glass: currentTheme.glass };
       applyTheme(vars, font, radius);
-      currentTheme = { preset: 'custom', vars, font, radius };
       // Deselect preset swatches
       document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active-theme'));
     }
 
     function applyPreset(presetId) {
       const p = THEME_PRESETS.find(x => x.id === presetId); if (!p) return;
-      currentTheme = { preset: presetId, vars: { ...p.vars }, font: currentTheme.font, radius: currentTheme.radius };
+      // Glass presets switch the glass effect on, classic presets switch it off
+      // (it can still be turned on for any preset in the Theme tab).
+      const glass = { ...DEFAULT_GLASS, ...(currentTheme.glass || {}), on: !!p.glass };
+      currentTheme = { preset: presetId, vars: { ...p.vars }, font: currentTheme.font, radius: currentTheme.radius, glass };
       applyTheme(p.vars, currentTheme.font, currentTheme.radius);
+      if (typeof syncGlassForm === 'function') syncGlassForm();
       // Update color pickers
       Object.entries(p.vars).forEach(([k, v]) => {
         const el = document.getElementById('th-' + k); if (el) el.value = v;
@@ -8695,10 +8808,12 @@
     }
 
     function resetTheme() {
-      applyPreset('professional');
+      currentTheme.glass = { ...DEFAULT_GLASS };
+      applyPreset('glass');
     }
 
     function saveThemeSettings() {
+      currentTheme.v = 2;
       localStorage.setItem('cb_theme', JSON.stringify(currentTheme));
     }
 
@@ -8707,16 +8822,18 @@
       el.innerHTML = '';
       THEME_PRESETS.forEach(p => {
         const div = document.createElement('div');
-        div.className = 'theme-swatch' + (currentTheme.preset === p.id ? ' active-theme' : '');
+        div.className = 'theme-swatch' + (p.glass ? ' sw-glass' : '') + (currentTheme.preset === p.id ? ' active-theme' : '');
         div.dataset.preset = p.id;
-        div.style.background = p.vars.sf;
+        div.style.background = p.glass
+          ? `linear-gradient(135deg, ${p.vars.bg}, ${p.vars.ac}26)`
+          : p.vars.sf;
         div.style.border = `2px solid ${p.vars.bd}`;
         div.onclick = () => applyPreset(p.id);
         div.innerHTML = `
       <div class="sw-dots">
         ${p.dots.map(c => `<div class="sw-dot" style="background:${c}"></div>`).join('')}
       </div>
-      <div class="sw-name" style="color:${p.vars.tx2}">${p.name}</div>`;
+      <div class="sw-name" style="color:${p.glass ? p.vars.tx : p.vars.tx2}">${p.name}</div>`;
         el.appendChild(div);
       });
     }
@@ -8737,6 +8854,7 @@
       if (fontEl) fontEl.value = currentTheme.font || "'Inter',sans-serif";
       const radEl = document.getElementById('th-radius');
       if (radEl) radEl.value = currentTheme.radius || '8px';
+      if (typeof syncGlassForm === 'function') syncGlassForm();
     }
 
     // ── PATCH switchSTab to init theme tab ──
@@ -10767,7 +10885,7 @@
       const over = all.filter(x => x.s.key === 'overdue').sort((a, b) => b.s.days - a.s.days);
       const soon = all.filter(x => x.s.key === 'unpaid' && x.s.days !== null && x.s.days <= 7).sort((a, b) => a.s.days - b.s.days);
       if (!over.length && !soon.length) {
-        el.innerHTML = `<div class="attn-ok">${ICN('checkCircle')}<span><b>${t('All invoices are on track')}</b> — ${t('nothing overdue or due in the next 7 days.')}</span></div>`;
+        el.innerHTML = `<div class="attn-quiet">${ICN('checkCircle')}<span><b>${t('All invoices are on track')}</b> — ${t('nothing overdue or due in the next 7 days.')}</span></div>`;
         return;
       }
       const sum = a => a.reduce((s, x) => s + x.tot, 0);
@@ -11827,6 +11945,8 @@
       };
     })();
   </script>
+  <script src="js/glass.js?v=20261204-2"></script>
+  <script src="js/ui.js?v=20261204-6"></script>
 </body>
 
 </html>
