@@ -1,0 +1,108 @@
+/* ConstroBill Pro — chart colours and chart-card extras.
+ *
+ * Series colours carry identity (which figure a bar is), so they are fixed and
+ * the same on every chart and dashboard tile: BOQ value, invoiced, received.
+ * Validated with the dataviz palette checker, all pairs:
+ *   light on #f6f8fb, dark on #1a202c — CVD and normal-vision separation pass.
+ *   Light orange and aqua are under 3:1 against the card, so every bar chart
+ *   has a table view and ranked bars carry value labels.
+ */
+
+:root {
+  --series-boq: #257de0;
+  --series-invoiced: #f47230;
+  --series-received: #00b894;
+}
+
+:root[data-tone="dark"] {
+  --series-boq: #338ced;
+  --series-invoiced: #e76624;
+  --series-received: #00a888;
+}
+
+/* chart card title row: title left, Table/Chart toggle right */
+.card .ct.cb-has-tbl {
+  justify-content: space-between;
+}
+
+.cb-tbl-btn {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tx2);
+  font: 500 11.5px var(--F);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.cb-tbl-btn:hover {
+  color: var(--tx);
+  background: var(--sf2);
+}
+
+.cb-tbl-btn[aria-pressed="true"] {
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 40%, var(--bd));
+}
+
+/* table view replaces the plot in the same space */
+.cb-tbl {
+  display: none;
+  height: 200px;
+  overflow: auto;
+}
+
+.card.cb-show-tbl .cb-tbl {
+  display: block;
+}
+
+.card.cb-show-tbl .cb-plot {
+  display: none !important;
+}
+
+.cb-tbl table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cb-tbl th,
+.cb-tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bd) 70%, transparent);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cb-tbl th:first-child,
+.cb-tbl td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+
+.cb-tbl thead th {
+  position: sticky;
+  top: 0;
+  background: var(--sf);
+  color: var(--tx2);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.cb-tbl td {
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-tbl .cb-key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: 0;
+}

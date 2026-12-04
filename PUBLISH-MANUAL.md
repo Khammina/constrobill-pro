@@ -12,6 +12,10 @@
 | `construction-billing-app.html` | The web application (rename to `index.html` for GitHub) |
 | `gas-server.gs` | Google Apps Script backend for cloud database |
 | `PUBLISH-MANUAL.md` | This guide |
+| `css/glass.css` | Soft-light glass styles (upload the whole `css` folder) |
+| `js/glass-boot.js`, `js/glass.js` | Glass theme scripts (upload the whole `js` folder) |
+| `css/charts.css`, `js/charts.js` | Dashboard chart style and table view |
+| `css/ui.css`, `js/ui.js` | Page structure: Export menus and the dashboard summary |
 
 ---
 
@@ -45,6 +49,7 @@
 2. Drag and drop these files:
    - `construction-billing-app.html` — **rename this to `index.html` before uploading**
    - `gas-server.gs`
+   - the `css` and `js` folders — drag the folders themselves so the paths stay `css/…` and `js/…` (glass and chart files)
    - `PUBLISH-MANUAL.md`
 3. At the bottom, type a commit message: `Initial release - ConstroBill Pro v1.0`
 4. Click **Commit changes**
